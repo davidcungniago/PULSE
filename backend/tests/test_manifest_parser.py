@@ -1,11 +1,15 @@
 import json
 
+import pytest
+
 from app.services.manifest_parser import (
     parse_manifests,
     parse_package_json,
     parse_requirements_txt,
 )
 from tests.support import fixture_json, fixture_text
+
+pytestmark = pytest.mark.unit
 
 
 def _components(parsed):

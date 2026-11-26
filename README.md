@@ -8,7 +8,7 @@ Panduan berikut adalah jalur utama untuk reviewer. Jangan menyalin `.env`, virtu
 
 ### Demo online P9
 
-Pada 16 November 2026, aplikasi berjalan di **https://52-63-244-243.nip.io/pulse/** dengan API health di **https://52-63-244-243.nip.io/health**. Bukti tampilan: [login](docs/screenshots/p9-live-login.png), [proyek](docs/screenshots/p9-live-project-created.png), [aset](docs/screenshots/p9-live-asset-created.png), dan [hasil pemindaian](docs/screenshots/p9-live-scan-result.png). Daftar akun sendiri melalui tombol **Daftar**; tidak ada akun/password bersama. URL memakai IP publik EC2 yang dapat berubah jika instance dihentikan lalu dijalankan lagi. Sumber deployment yang sedang live berasal dari working tree lokal pada tanggal tersebut; perubahan lokal harus Anda commit dan push sendiri agar fresh clone menghasilkan versi yang sama.
+Pada 27 November 2026, aplikasi berjalan di **https://pulse-demo.duckdns.org/pulse/** dengan API health di **https://pulse-demo.duckdns.org/health**. [Screenshot login pada domain baru](docs/screenshots/p9-duckdns-live-login.png) dan bukti alur P9 sebelumnya tersedia untuk [proyek](docs/screenshots/p9-live-project-created.png), [aset](docs/screenshots/p9-live-asset-created.png), serta [hasil pemindaian](docs/screenshots/p9-live-scan-result.png). Daftar akun sendiri melalui tombol **Daftar**; tidak ada akun/password bersama. DuckDNS memperbarui IP publik EC2 tiap lima menit tanpa Elastic IP. Alamat lama `nip.io` tidak lagi menjadi hostname yang dilayani Caddy.
 
 Server memakai Amazon Linux 2023, Docker, dan Caddy. Build frontend untuk path publik ini memakai `flutter build web --no-wasm-dry-run --base-href /pulse/` tanpa `API_BASE_URL` sehingga API memakai origin yang sama. Pada server, simpan `PULSE_DOMAIN` dan `JWT_SECRET` stabil di `/opt/pulse/.env` dengan izin `600`, kemudian jalankan dari `/opt/pulse`:
 
@@ -20,7 +20,7 @@ docker compose --env-file /opt/pulse/.env -f deploy/compose.yml -p pulse-live ps
 
 ### Domain DuckDNS gratis
 
-Domain `pulse-demo.duckdns.org` sudah diklaim oleh pemilik. Migrasi hostname belum dinyatakan live sampai HTTPS dan API benar-benar diuji. DuckDNS tidak memerlukan Elastic IP; layanan updater pada `deploy/compose.yml` memperbarui alamat IPv4 publik setiap lima menit. VPS EC2 tetap menggunakan kredit/biaya AWS. Token DuckDNS adalah rahasia: jangan kirim melalui chat, terminal bersama, log, atau Git.
+Domain `pulse-demo.duckdns.org` sudah aktif. Pada 27 November 2026 DNS publik menunjuk ke IP EC2, aplikasi memberi HTTP 200 dengan TLS valid, dan `/health` memberi `{"status":"ok"}`. DuckDNS tidak memerlukan Elastic IP; layanan updater pada `deploy/compose.yml` memperbarui alamat IPv4 publik setiap lima menit. VPS EC2 tetap menggunakan kredit/biaya AWS. Token DuckDNS adalah rahasia: jangan kirim melalui chat, terminal bersama, log, atau Git.
 
 Setelah paket `deploy/` terbaru tersedia di `/opt/pulse`, buka AWS Systems Manager Session Manager ke instance Pulse. Dalam sesi server, edit `/opt/pulse/.env` tanpa mencetak isinya. Ubah `PULSE_DOMAIN` menjadi `pulse-demo.duckdns.org` dan tambahkan `DUCKDNS_TOKEN` dari dashboard DuckDNS; pertahankan `JWT_SECRET` lama. Batasi izin file dengan `chmod 600 /opt/pulse/.env`. Jangan membuat `.env` dari `deploy/.env.example` pada server yang sudah memiliki data karena itu akan mengganti secret yang ada.
 
@@ -361,6 +361,14 @@ flutter pub get
 flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://127.0.0.1:8000
 # Pastikan API_BASE_URL mengarah ke backend (mis. http://10.0.2.2:8000 untuk emulator Android)
 ```
+
+Untuk menghasilkan APK demo Android yang memakai API HTTPS di VPS:
+
+```bash
+flutter build apk --debug --dart-define=API_BASE_URL=https://pulse-demo.duckdns.org
+```
+
+Hasilnya berada di `build/app/outputs/flutter-apk/app-debug.apk`. Paket ini memakai tanda tangan debug dan hanya untuk pengujian; pemasangan perangkat memerlukan persetujuan instalasi dari sumber luar Play Store. Pada 27 November 2026 build lokal lulus, berukuran 179.016.587 byte dengan SHA-256 `1AFE286835F42C16A6C5C1D54D0A85EDA3FDF3347B5E7E7B59178C77BF87FADA`. Untuk hasil terbaru, hitung ulang checksum setelah build.
 
 ---
 

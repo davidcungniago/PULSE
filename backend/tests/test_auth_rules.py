@@ -5,6 +5,8 @@ import pytest
 
 from app.services.auth_service import decode_token, hash_password, issue_token, verify_password
 
+pytestmark = pytest.mark.unit
+
 SECRET = "isolated-test-secret-with-at-least-forty-eight-bytes-long"
 
 

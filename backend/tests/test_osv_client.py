@@ -6,6 +6,8 @@ from app.services.http_client import HttpResponse, HttpTransportError
 from app.services.osv_client import OSV_BATCH_LIMIT, OsvClient, PackageQuery
 from app.services.scan_errors import OsvUnreachable
 
+pytestmark = pytest.mark.unit
+
 
 class EmptyBatchHttp:
     def __init__(self):

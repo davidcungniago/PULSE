@@ -1,4 +1,8 @@
+import pytest
+
 from app.services.severity import highest_severity, normalize_severity, severity_rank
+
+pytestmark = pytest.mark.unit
 
 
 def _vuln(severity):

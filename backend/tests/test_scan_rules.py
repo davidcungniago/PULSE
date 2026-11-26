@@ -1,3 +1,5 @@
+import pytest
+
 from app.services.scan_rules import (
     build_purl,
     build_vulnerabilities,
@@ -6,6 +8,8 @@ from app.services.scan_rules import (
     sort_components,
 )
 from tests.support import fixture_json
+
+pytestmark = pytest.mark.unit
 
 
 def test_normalize_pypi_name():

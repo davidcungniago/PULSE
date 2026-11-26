@@ -2,6 +2,8 @@ import pytest
 
 from app.services.repository_url import InvalidRepositoryUrl, parse_repository_url
 
+pytestmark = pytest.mark.unit
+
 VALID_URLS = [
     (
         "https://github.com/expressjs/express",
