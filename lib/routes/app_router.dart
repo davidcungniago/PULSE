@@ -4,14 +4,17 @@ import '../services/session_store.dart';
 import '../features/asset_management/application/asset_list_notifier.dart';
 import '../features/project_management/application/project_list_notifier.dart';
 import '../features/monitoring/application/monitoring_notifier.dart';
+import '../features/monitoring/application/follow_up.dart';
 
 import '../screens/alerts_screen.dart';
+import '../screens/follow_ups_screen.dart';
 import '../features/asset_management/presentation/asset_list_screen.dart';
 import '../features/project_management/presentation/project_list_screen.dart';
 import '../features/watchlist/presentation/watchlist_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/project_dashboard_screen.dart';
+import '../screens/quick_check_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/scan_result_detail_screen.dart';
 import '../screens/security_findings_screen.dart';
@@ -26,6 +29,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ref.invalidate(dashboardProvider);
       ref.invalidate(scanDetailProvider);
       ref.invalidate(securityFindingsProvider);
+      ref.invalidate(followUpsProvider);
       ref.invalidate(alertsProvider);
       ref.invalidate(scanActionProvider);
     }
@@ -49,6 +53,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: '/projects',
           builder: (context, state) => const ProjectListScreen()),
+      GoRoute(
+          path: '/follow-ups',
+          builder: (context, state) => const FollowUpsScreen()),
+      GoRoute(
+          path: '/quick-check',
+          builder: (context, state) => const QuickCheckScreen()),
       GoRoute(
           path: '/findings',
           builder: (context, state) => const SecurityFindingsScreen()),

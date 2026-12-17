@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/error_state.dart';
 import '../../../widgets/loading_indicator.dart';
+import '../../../widgets/primary_button.dart';
 import '../../../theme/pulse_dimensions.dart';
 import '../../../theme/pulse_typography.dart';
 import '../../../widgets/status_badge.dart';
@@ -29,6 +30,11 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
   @override
   Widget build(BuildContext context) {
     final projects = ref.watch(projectListProvider);
+    final quickCheck = PrimaryButton(
+      label: 'Cek aplikasi',
+      icon: Icons.verified_user_outlined,
+      onPressed: () => context.push('/quick-check'),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Pusat pemantauan'), actions: [
         IconButton(
@@ -60,6 +66,8 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
                 ? ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                     children: [
+                      quickCheck,
+                      const SizedBox(height: 16),
                       const ProjectRiskOverview(
                         total: 0,
                         counts: {},
@@ -111,6 +119,8 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
                           return ListView(
                             padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                             children: [
+                              quickCheck,
+                              const SizedBox(height: 16),
                               ProjectRiskOverview(
                                 total: entries.length,
                                 counts: counts,

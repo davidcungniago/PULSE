@@ -44,12 +44,14 @@ class DriftEntry {
 
 class ScanDetail {
   ScanDetail.fromJson(Map<String, dynamic> json, List<dynamic> events)
-      : components = (json['Components'] as List)
+      : id = json['Id'] as String?,
+        components = (json['Components'] as List)
             .map((c) => ComponentEntry.fromJson(c as Map<String, dynamic>))
             .toList(),
         drift = events
             .map((e) => DriftEntry.fromJson(e as Map<String, dynamic>))
             .toList();
+  final String? id;
   final List<ComponentEntry> components;
   final List<DriftEntry> drift;
 }

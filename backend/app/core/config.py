@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     osv_base_url: str = "https://api.osv.dev"
     scan_http_timeout_seconds: float = 15.0
     manifest_max_bytes: int = 1024 * 1024
+    it_reviewer_user_id: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

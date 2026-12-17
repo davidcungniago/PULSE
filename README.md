@@ -196,6 +196,12 @@ Pulse versi mobile **tidak** menyasar CISO/auditor yang butuh laporan kepatuhan 
 
 > **Catatan keterbatasan pemindaian:** scan tidak memakai Syft, melainkan mem-parse manifest secara langsung. Hanya versi yang *pinned*/baseline pada manifest (`package.json`, `requirements.txt`) yang dipindai — range versi (mis. `^1.2.0`, `>=2,<3`) tidak di-resolve ke versi konkret. Karena itu field lisensi komponen ditampilkan sebagai **"Tidak diketahui"**.
 
+### Tindak lanjut IT
+
+Di **Cek aplikasi**, tekan **Laporkan ke IT** pada hasil yang memuat temuan. Buka ikon bendera untuk melihat antrean dan memeriksa apakah temuan yang sama masih terdeteksi setelah aset dipindai ulang. Status berjalan dari **Baru** ke **Ditangani** lalu **Selesai**. Status selesai menandai penanganan laporan. Hasil pembandingan pemindaian ditampilkan terpisah.
+
+Jalankan `alembic upgrade head` sebelum memakai versi ini. Untuk mengirim laporan baru ke akun IT, pengelola menetapkan `IT_REVIEWER_USER_ID` ke ID akun peninjau yang sudah ada dan telah diverifikasi oleh pengelola. ID akun tersedia pada objek `User.Id` setelah masuk. Akses laporan dibatasi ke pelapor dan peninjau yang ditugaskan. Jika pengaturan ini kosong, Pulse menyimpan laporan pada antrean pribadi pelapor untuk demo. Fitur ini tidak mengirim email.
+
 ## 🚧 Fitur yang Tidak Dikerjakan
 
 Supaya realistis untuk diselesaikan dalam satu semester, hal-hal berikut sengaja tidak dikerjakan dulu:

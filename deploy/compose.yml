@@ -42,6 +42,7 @@ services:
       CORS_ORIGINS: https://${PULSE_DOMAIN:?Set domain aplikasi}
       CORS_ORIGIN_REGEX: ""
       SMTP_HOST: ${SMTP_HOST:-}
+      IT_REVIEWER_USER_ID: ${IT_REVIEWER_USER_ID:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
