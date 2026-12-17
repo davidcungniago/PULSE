@@ -1,5 +1,6 @@
 import 'severity.dart';
 import 'date_time_utils.dart';
+import 'drift_event_model.dart';
 
 class ComponentEntry {
   ComponentEntry.fromJson(Map<String, dynamic> json)
@@ -26,12 +27,19 @@ class DriftEntry {
   DriftEntry.fromJson(Map<String, dynamic> json)
       : name = json['ComponentName'] as String,
         details = json['Details'] as String,
-        label = switch (json['Type']) {
-          'added' => 'Ditambahkan',
-          'removed' => 'Dihapus',
-          _ => 'Diubah',
+        type = switch (json['Type']) {
+          'added' => DriftEventType.added,
+          'removed' => DriftEventType.removed,
+          _ => DriftEventType.changed,
         };
-  final String name, details, label;
+  final String name, details;
+  final DriftEventType type;
+
+  String get label => switch (type) {
+        DriftEventType.added => 'Ditambahkan',
+        DriftEventType.removed => 'Dihapus',
+        DriftEventType.changed => 'Diubah',
+      };
 }
 
 class ScanDetail {

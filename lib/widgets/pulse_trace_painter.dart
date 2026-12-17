@@ -105,6 +105,12 @@ class PulseTracePainter extends CustomPainter {
     if (headX != null) {
       final point =
           waveform.points[headX.floor().clamp(0, waveform.points.length - 1)];
+      final pulse = pow(max(0.0, sin(headX / 176 * 2 * pi)), 3).toDouble();
+      canvas.drawCircle(
+        point,
+        4 + 6 * pulse,
+        Paint()..color = traceColor.withValues(alpha: .12 + .18 * pulse),
+      );
       canvas.drawCircle(point, 3, Paint()..color = traceColor);
     }
   }

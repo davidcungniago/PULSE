@@ -26,10 +26,17 @@ class PulseBanner extends StatelessWidget {
         child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        StatusBadge(status: status),
-        const SizedBox(height: 8),
-        Text(scanning ? 'Memindai…' : sub,
-            style: Theme.of(context).textTheme.bodySmall),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Icon(Icons.monitor_heart_outlined, color: colors.riskText(status)),
+            Text('Kesehatan proyek',
+                style: Theme.of(context).textTheme.titleLarge),
+            StatusBadge(status: status),
+          ],
+        ),
         const SizedBox(height: 16),
         PulseTrace(
             status: status,
@@ -37,7 +44,14 @@ class PulseBanner extends StatelessWidget {
             sub: sub,
             hasDrift: hasDrift,
             scanning: scanning,
-            animate: animate),
+            animate: animate,
+            height: 144),
+        const SizedBox(height: 12),
+        Semantics(
+          liveRegion: scanning,
+          child: Text(scanning ? 'Memindai…' : sub,
+              style: Theme.of(context).textTheme.bodyMedium),
+        ),
         if (hasDrift) ...[
           const SizedBox(height: 8),
           Row(children: [

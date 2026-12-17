@@ -27,7 +27,17 @@ class ProjectMonitorCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: Theme.of(context).textTheme.titleMedium),
+                Row(
+                  children: [
+                    const Icon(Icons.folder_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(name,
+                          style: Theme.of(context).textTheme.titleMedium),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(description,
@@ -37,7 +47,7 @@ class ProjectMonitorCard extends StatelessWidget {
                 PulseTrace(
                     status: status,
                     seed: stableHash(id),
-                    height: 48,
+                    height: 72,
                     animate: false),
                 const SizedBox(height: 8),
                 StatusBadge(status: status),

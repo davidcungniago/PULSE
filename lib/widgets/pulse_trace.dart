@@ -41,6 +41,7 @@ class _PulseTraceState extends State<PulseTrace>
     if (oldWidget.status != widget.status ||
         oldWidget.seed != widget.seed ||
         oldWidget.hasDrift != widget.hasDrift ||
+        oldWidget.scanning != widget.scanning ||
         oldWidget.height != widget.height) {
       _waveform = null;
     }
@@ -72,8 +73,11 @@ class _PulseTraceState extends State<PulseTrace>
                   : PulseDimensions.maxWidth;
               if (_waveform == null || _width != width) {
                 _width = width;
+                final waitingForSignal =
+                    widget.scanning && widget.status == RiskStatus.notScanned;
                 _waveform = buildWaveform(
-                    status: widget.status,
+                    status:
+                        waitingForSignal ? RiskStatus.healthy : widget.status,
                     seed: widget.seed,
                     width: width,
                     height: widget.height,

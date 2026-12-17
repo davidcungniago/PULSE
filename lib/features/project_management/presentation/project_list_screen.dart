@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../widgets/error_state.dart';
 import '../../../widgets/loading_indicator.dart';
+import '../../../theme/pulse_dimensions.dart';
 import '../application/create_project_notifier.dart';
 import '../application/project_list_notifier.dart';
 import 'widgets/create_project_form.dart';
@@ -25,34 +26,62 @@ class ProjectListScreen extends ConsumerWidget {
             tooltip: 'Radar'),
         IconButton(
             onPressed: () => context.push('/profile'),
-            icon: const Icon(Icons.person_outline))
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Profil')
       ]),
       floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _openCreateProjectForm(context, ref),
           icon: const Icon(Icons.add),
           label: const Text('Buat proyek')),
       body: ConstrainedPage(
+          maxWidth: PulseDimensions.workspaceWidth,
           child: projects.when(
-        loading: () => const LoadingIndicator(),
-        error: (_, __) => ErrorState(
-          message: 'Proyek tidak dapat dimuat.',
-          onRetry: () => ref.read(projectListProvider.notifier).refresh(),
-        ),
-        data: (items) => items.isEmpty
-            ? EmptyState(
-                message:
-                    'Belum ada proyek. Buat proyek pertama untuk mulai memantau.',
-                actionLabel: 'Buat proyek',
-                onAction: () => _openCreateProjectForm(context, ref),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, index) =>
-                    ProjectListItem(project: items[index]),
-              ),
-      )),
+            loading: () => const LoadingIndicator(),
+            error: (_, __) => ErrorState(
+              message: 'Proyek tidak dapat dimuat.',
+              onRetry: () => ref.read(projectListProvider.notifier).refresh(),
+            ),
+            data: (items) => items.isEmpty
+                ? EmptyState(
+                    message:
+                        'Belum ada proyek. Buat proyek pertama untuk mulai memantau.',
+                    actionLabel: 'Buat proyek',
+                    onAction: () => _openCreateProjectForm(context, ref),
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >=
+                              PulseDimensions.splitBreakpoint
+                          ? 2
+                          : 1;
+                      const gap = 16.0;
+                      final width =
+                          (constraints.maxWidth - gap * (columns + 1)) /
+                              columns;
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                        children: [
+                          Text('Proyek Anda',
+                              style: Theme.of(context).textTheme.titleLarge),
+                          const SizedBox(height: 8),
+                          Text('${items.length} proyek dipantau'),
+                          const SizedBox(height: 24),
+                          Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (final project in items)
+                                SizedBox(
+                                  width: width,
+                                  child: ProjectListItem(project: project),
+                                ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+          )),
     );
   }
 

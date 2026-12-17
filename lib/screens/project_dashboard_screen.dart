@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../features/monitoring/application/monitoring_notifier.dart';
 import '../models/date_time_utils.dart';
+import '../models/scan_report.dart';
 import '../models/triage.dart';
 import '../services/dashboard_service.dart';
 import '../services/stable_hash.dart';
 import '../theme/pulse_colors.dart';
+import '../theme/pulse_dimensions.dart';
 import '../widgets/asset_card.dart';
 import '../widgets/constrained_page.dart';
 import '../widgets/empty_state.dart';
@@ -35,11 +37,13 @@ class _ProjectDashboardScreenState
 
   Future<void> _scan(List<AssetRiskSummary> assets) async {
     if (ref.read(scanActionProvider(widget.projectId)).isLoading) return;
-    final report = await ref
+    await ref
         .read(scanActionProvider(widget.projectId).notifier)
         .scanAll(assets);
-    if (!mounted || report == null) return;
-    await showModalBottomSheet<void>(
+  }
+
+  void _showScanReport(ScanReport report) {
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -69,116 +73,172 @@ class _ProjectDashboardScreenState
           IconButton(
               onPressed: () =>
                   context.push('/projects/${widget.projectId}/alerts'),
+              tooltip: 'Notifikasi',
               icon: const Icon(Icons.notifications_outlined))
         ],
       ),
       body: ConstrainedPage(
+          maxWidth: PulseDimensions.workspaceWidth,
           child: dashboard.when(
-        loading: () => const LoadingIndicator(),
-        error: (error, _) => ErrorState(
-            message: monitoringError(error),
-            onRetry: () => ref.invalidate(dashboardProvider(widget.projectId))),
-        data: (data) {
-          if (data.assets.isEmpty) {
-            return EmptyState(
-                message:
-                    'Belum ada aset. Tambahkan repositori untuk mulai memantau.',
-                actionLabel: 'Tambah aset',
-                onAction: () =>
-                    context.push('/projects/${widget.projectId}/assets'));
-          }
-          final triage = buildTriageQueue(data.assets);
-          final visible = _showAllTriage ? triage : triage.take(3).toList();
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              PulseBanner(
-                status: data.status,
-                seed: stableHash(widget.projectId),
-                sub: data.statusLine,
-                hasDrift: data.assets.any((asset) => asset.hasDrift),
-                scanning: scan.isLoading,
-                animate: true,
-              ),
-              const SizedBox(height: 12),
-              VitalLine(items: [
-                VitalLineItem('${data.totalAssets}', 'aset'),
-                VitalLineItem('${data.totalComponents}', 'komponen'),
-                VitalLineItem('${data.criticalVulnerabilities}', 'kritis',
-                    highlight: data.criticalVulnerabilities > 0),
-                VitalLineItem('${data.assetsWithDrift}', 'drift'),
-              ]),
-              const SizedBox(height: 24),
-              Row(children: [
-                Expanded(
-                  child: Text('Perlu tindakan',
-                      style: Theme.of(context).textTheme.titleSmall),
-                ),
-                if (triage.length > 3)
-                  TextButton(
-                      onPressed: () =>
-                          setState(() => _showAllTriage = !_showAllTriage),
-                      child: Text(_showAllTriage
-                          ? 'Ringkas'
-                          : 'Lihat semua (${triage.length})')),
-              ]),
-              const SizedBox(height: 8),
-              if (triage.isEmpty)
-                _CalmCard(lastScannedAt: _latestScan(data.assets))
-              else
-                ...visible.map((entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: TriageCard(
-                        entry: entry,
-                        onAction: () {
-                          if (entry.scans) {
-                            _scan([entry.asset]);
-                          } else {
-                            context.push(
-                                '/projects/${widget.projectId}/scan-results/${entry.asset.assetId}');
-                          }
-                        },
+            loading: () => const LoadingIndicator(),
+            error: (error, _) => ErrorState(
+                message: monitoringError(error),
+                onRetry: () =>
+                    ref.invalidate(dashboardProvider(widget.projectId))),
+            data: (data) {
+              if (data.assets.isEmpty) {
+                return EmptyState(
+                    message:
+                        'Belum ada aset. Tambahkan repositori untuk mulai memantau.',
+                    actionLabel: 'Tambah aset',
+                    onAction: () =>
+                        context.push('/projects/${widget.projectId}/assets'));
+              }
+              final triage = buildTriageQueue(data.assets);
+              final visible = _showAllTriage ? triage : triage.take(3).toList();
+              return LayoutBuilder(builder: (context, constraints) {
+                final wide =
+                    constraints.maxWidth >= PulseDimensions.splitBreakpoint;
+                final actions = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text('Perlu tindakan',
+                            style: Theme.of(context).textTheme.titleLarge),
                       ),
-                    )),
-              const SizedBox(height: 16),
-              PrimaryButton(
-                  label: 'Pindai semua aset',
-                  onPressed: () => _scan(data.assets),
-                  isLoading: scan.isLoading,
-                  icon: Icons.radar),
-              if (scan.hasError) ...[
-                const SizedBox(height: 8),
-                Text('${scan.error}',
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error)),
-              ],
-              const SizedBox(height: 24),
-              Text('Aset (${data.totalAssets})',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              ...data.assets.map(
-                (asset) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: AssetCard(
-                    name: asset.name,
-                    status: asset.status,
-                    timeLabel: asset.lastScannedAt == null
-                        ? 'Belum pernah dipindai'
-                        : 'Dipindai ${relativeTimeLabel(asset.lastScannedAt!)}',
-                    onTap: () => context.push(
-                        '/projects/${widget.projectId}/scan-results/${asset.assetId}'),
-                  ),
-                ),
-              ),
-              TextButton.icon(
-                  onPressed: () =>
-                      context.push('/projects/${widget.projectId}/assets'),
-                  icon: const Icon(Icons.inventory_2_outlined),
-                  label: const Text('Kelola aset')),
-            ],
-          );
-        },
-      )),
+                      if (triage.length > 3)
+                        TextButton(
+                            onPressed: () => setState(
+                                () => _showAllTriage = !_showAllTriage),
+                            child: Text(_showAllTriage
+                                ? 'Ringkas'
+                                : 'Lihat semua (${triage.length})')),
+                    ]),
+                    const SizedBox(height: 8),
+                    if (triage.isEmpty)
+                      _CalmCard(lastScannedAt: _latestScan(data.assets))
+                    else
+                      ...visible.map((entry) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: TriageCard(
+                              entry: entry,
+                              onAction: () {
+                                if (entry.scans) {
+                                  _scan([entry.asset]);
+                                } else {
+                                  context.push(
+                                      '/projects/${widget.projectId}/scan-results/${entry.asset.assetId}');
+                                }
+                              },
+                            ),
+                          )),
+                  ],
+                );
+                final assets = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Aset (${data.totalAssets})',
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    ...data.assets.map(
+                      (asset) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: AssetCard(
+                          name: asset.name,
+                          status: asset.status,
+                          timeLabel: asset.lastScannedAt == null
+                              ? 'Belum pernah dipindai'
+                              : 'Dipindai ${relativeTimeLabel(asset.lastScannedAt!)}',
+                          onTap: () => context.push(
+                              '/projects/${widget.projectId}/scan-results/${asset.assetId}'),
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                        onPressed: () => context
+                            .push('/projects/${widget.projectId}/assets'),
+                        icon: const Icon(Icons.inventory_2_outlined),
+                        label: const Text('Kelola aset')),
+                  ],
+                );
+                final report = scan.valueOrNull;
+                return ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    PulseBanner(
+                      status: data.status,
+                      seed: stableHash(widget.projectId),
+                      sub: data.statusLine,
+                      hasDrift: data.assets.any((asset) => asset.hasDrift),
+                      scanning: scan.isLoading,
+                      animate: true,
+                    ),
+                    const SizedBox(height: 12),
+                    VitalLine(items: [
+                      VitalLineItem('${data.totalAssets}', 'aset'),
+                      VitalLineItem('${data.totalComponents}', 'komponen'),
+                      VitalLineItem('${data.criticalVulnerabilities}', 'kritis',
+                          highlight: data.criticalVulnerabilities > 0),
+                      VitalLineItem('${data.assetsWithDrift}', 'drift'),
+                    ]),
+                    if (!scan.isLoading && report != null) ...[
+                      const SizedBox(height: 12),
+                      TweenAnimationBuilder<double>(
+                        key: ObjectKey(report),
+                        tween: Tween(begin: 0.75, end: 1),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 240),
+                        builder: (context, opacity, child) =>
+                            Opacity(opacity: opacity, child: child),
+                        child: Card(
+                          child: ListTile(
+                            leading: Icon(report.hasFailures
+                                ? Icons.error_outline
+                                : Icons.check_circle_outline),
+                            title: Text(report.summary),
+                            subtitle: report.hasFailures
+                                ? Text('${report.failed} aset gagal dipindai.')
+                                : Text(data.statusLine),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => _showScanReport(report),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    PrimaryButton(
+                        label: 'Pindai semua aset',
+                        onPressed: () => _scan(data.assets),
+                        isLoading: scan.isLoading,
+                        icon: Icons.radar),
+                    if (scan.hasError) ...[
+                      const SizedBox(height: 8),
+                      Text('${scan.error}',
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.error)),
+                    ],
+                    const SizedBox(height: 24),
+                    if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: actions),
+                          const SizedBox(width: 24),
+                          Expanded(child: assets),
+                        ],
+                      )
+                    else ...[
+                      actions,
+                      const SizedBox(height: 24),
+                      assets,
+                    ],
+                  ],
+                );
+              });
+            },
+          )),
     );
   }
 }

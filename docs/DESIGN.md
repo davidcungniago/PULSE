@@ -50,7 +50,11 @@ Badge rule: tonal. Background is the fill color at 16% alpha composited over the
 
 ## Layout and type
 
-- Max content width 560dp, centered (`ConstrainedPage`). Page padding 16. Spacing grid 8.
+- Forms and detail lists use a centered 560dp content width. Authentication, project list, and dashboard can expand to 1120dp, with two columns at 800dp of available width. Page padding is 16dp and the spacing grid is 8dp.
+- Login and registration share a Pulse panel with an ECG and a separate form panel. Stack the panels on narrow screens.
+- Project cards show a folder icon, project name, ECG, and risk badge. The project list shows the project count and uses two columns when space permits.
+- On the dashboard, show the scan controls and last report beneath the ECG and metrics. Place the triage and asset lists next to each other when space permits. The report opens its per-asset results on tap.
+- In scan results, show dependency changes before the component list. Use plus, minus, and swap icons beside the corresponding change labels, followed by the details returned by the API.
 - Radius: cards 16, chips and badges 12, tiles 8. No elevation or shadows. Separate surfaces with tone plus a 1dp `line` border.
 - Default font for UI. Monospace (`fontFamily: 'monospace'`, with fallback `Courier New`) for `package@version`, CVE ids and vital numbers.
 - Scale: 11 caption, 13 secondary, 14 label (w500), 16 body, 22 numbers (w500, monospace), 22 heading. Two weights only (400 and 500).
@@ -121,13 +125,15 @@ When `hasDrift` is true and status is not notScanned, every 4th beat is replaced
 - Grid: minor lines every 12dp, major lines every 60dp, on `surfaceTrace`.
 - Trace stroke 1.8, round joins, color = status fill (scanning state uses the scanning color).
 - Static mode draws the full trace. Sweep mode (used only while a scan runs) draws a bright head dot, erases a 26dp gap ahead of the head, and moves at 110dp/s times 1.6.
+- During a dashboard scan, a halo pulses around the sweep head. On a first scan, a trace in the scanning color represents activity while the risk badge still says the project has not been scanned.
 - Widget `PulseTrace` takes `status`, `seed`, `hasDrift`, `scanning`, `animate`.
 
 ### Animation rules
 
 - Static by default. Animate only in the dashboard banner while a scan runs, and in the login and register hero (healthy, slow).
 - Never run an infinite animation inside list items.
-- Animation is off when `animate == false` or `MediaQuery.disableAnimations` is true. Tests always pass `animate: false`. Dispose controllers. Wrap painters in `RepaintBoundary`.
+- A new dashboard scan report may fade in once over 240ms. Skip that transition when reduced motion is enabled.
+- Animation is off when `animate == false` or `MediaQuery.disableAnimations` is true. Tests disable animation unless verifying motion behavior. Dispose controllers. Wrap painters in `RepaintBoundary`.
 - Accessibility: `Semantics(label: "Status: <label>. <sub>")`. Never rely on color alone: shape and a text label are always present.
 
 ## Triage

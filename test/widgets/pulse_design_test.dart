@@ -66,8 +66,33 @@ void main() {
             status: RiskStatus.warning,
             seed: 42,
             scanning: true,
-            animate: false))));
+            animate: true))));
     expect(_painter(tester).sweep, isNull);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('first scan animates the trace until scanning ends',
+      (tester) async {
+    Widget trace({required bool scanning}) => _app(PulseTrace(
+          status: RiskStatus.notScanned,
+          seed: 42,
+          scanning: scanning,
+          animate: true,
+        ));
+
+    await tester.pumpWidget(trace(scanning: false));
+    expect(_painter(tester).waveform.isFlat, isTrue);
+
+    await tester.pumpWidget(trace(scanning: true));
+    await tester.pump();
+    final sweep = _painter(tester).sweep!;
+    final start = sweep.value;
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(sweep.value, greaterThan(start));
+
+    await tester.pumpWidget(trace(scanning: false));
+    expect(_painter(tester).sweep, isNull);
+    expect(_painter(tester).waveform.isFlat, isTrue);
     await tester.pumpAndSettle();
   });
 
