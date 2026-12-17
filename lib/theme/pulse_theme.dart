@@ -41,7 +41,7 @@ ThemeData buildPulseTheme(Brightness brightness) {
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: c.bg,
+    scaffoldBackgroundColor: c.transparent,
     textTheme: PulseTypography.textTheme(c.text, c.textMuted),
     appBarTheme: AppBarTheme(
         backgroundColor: c.bg,

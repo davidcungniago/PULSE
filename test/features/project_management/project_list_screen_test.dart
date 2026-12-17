@@ -9,6 +9,7 @@ import 'package:pulse/features/project_management/presentation/project_list_scre
 import 'package:pulse/models/project_model.dart';
 import 'package:pulse/services/api_client.dart';
 import 'package:pulse/services/project_service.dart';
+import 'package:pulse/services/dashboard_service.dart';
 import 'package:pulse/features/monitoring/application/monitoring_notifier.dart';
 import '../../support/monitoring_fixture.dart';
 
@@ -25,6 +26,45 @@ void main() {
     final repository = FakeProjectRepository()..projects = [_project()];
     await _pumpScreen(tester, repository);
     expect(find.text('Platform Pembayaran'), findsOneWidget);
+  });
+
+  testWidgets('filter risiko memakai ringkasan dan mengabaikan ringkasan gagal',
+      (tester) async {
+    final repository = FakeProjectRepository()
+      ..projects = [
+        _project(),
+        Project(
+          id: 'project-2',
+          name: 'Ringkasan gagal',
+          description: '',
+          createdAt: DateTime.utc(2026, 10, 1),
+        ),
+      ];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          monitoringRepositoryProvider
+              .overrideWithValue(FakeMonitoringRepository()),
+          projectRepositoryProvider.overrideWithValue(repository),
+          dashboardProvider('project-2').overrideWith(
+            (_) => Future<DashboardData>.error(StateError('gagal')),
+          ),
+        ],
+        child: const MaterialApp(home: ProjectListScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 ringkasan belum tersedia.'), findsOneWidget);
+    expect(find.text('Belum dipindai · 0'), findsOneWidget);
+    await tester.tap(find.text('Perlu tindakan · 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Platform Pembayaran'), findsOneWidget);
+    expect(find.text('Ringkasan gagal'), findsNothing);
+
+    await tester.tap(find.text('Semua'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ringkasan gagal'), findsOneWidget);
   });
 
   testWidgets('menampilkan empty state saat tidak ada proyek', (tester) async {

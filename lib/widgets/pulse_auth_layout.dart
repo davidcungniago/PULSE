@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/pulse_colors.dart';
 import '../theme/pulse_dimensions.dart';
 import 'constrained_page.dart';
+import 'pulse_heartbeat.dart';
 import 'pulse_trace.dart';
 import 'status_badge.dart';
 
@@ -19,30 +20,41 @@ class PulseAuthLayout extends StatelessWidget {
     final hero = Card(
       color: colors.surfaceTrace,
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.monitor_heart_outlined,
-                    color: colors.riskText(RiskStatus.healthy)),
-                const SizedBox(width: 8),
-                Text('Pulse', style: type.displaySmall),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text('Pantau risiko rantai pasok perangkat lunak Anda.'),
-            const SizedBox(height: 16),
-            const ExcludeSemantics(
-              child: PulseTrace(
-                status: RiskStatus.healthy,
-                seed: 1,
-                height: 88,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.heroAccent, colors.surfaceTrace],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  PulseHeartbeat(color: colors.riskText(RiskStatus.healthy)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text('Pulse',
+                        style: type.displaySmall?.copyWith(fontSize: 48)),
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              const Text('Pantau risiko rantai pasok perangkat lunak Anda.'),
+              const SizedBox(height: 16),
+              const ExcludeSemantics(
+                child: PulseTrace(
+                  status: RiskStatus.healthy,
+                  seed: 1,
+                  height: 104,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

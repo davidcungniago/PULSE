@@ -52,7 +52,7 @@ Badge rule: tonal. Background is the fill color at 16% alpha composited over the
 
 - Forms and detail lists use a centered 560dp content width. Authentication, project list, and dashboard can expand to 1120dp, with two columns at 800dp of available width. Page padding is 16dp and the spacing grid is 8dp.
 - Login and registration share a Pulse panel with an ECG and a separate form panel. Stack the panels on narrow screens.
-- Project cards show a folder icon, project name, ECG, and risk badge. The project list shows the project count and uses two columns when space permits.
+- The monitoring center leads with an aggregate risk panel. It shows a segmented risk bar and status filters with counts. Pending and unavailable summaries remain separate from projects that have not been scanned. Project cards show an ECG, risk badge, asset count, and critical CVE count when the summary is available. Use two columns when space permits.
 - On the dashboard, show the scan controls and last report beneath the ECG and metrics. Place the triage and asset lists next to each other when space permits. The report opens its per-asset results on tap.
 - In scan results, show dependency changes before the component list. Use plus, minus, and swap icons beside the corresponding change labels, followed by the details returned by the API.
 - Radius: cards 16, chips and badges 12, tiles 8. No elevation or shadows. Separate surfaces with tone plus a 1dp `line` border.
@@ -130,7 +130,7 @@ When `hasDrift` is true and status is not notScanned, every 4th beat is replaced
 
 ### Animation rules
 
-- Static by default. Animate only in the dashboard banner while a scan runs, and in the login and register hero (healthy, slow).
+- On entry, the Pulse mark in login, registration, the monitoring center, and the project banner plays three double beats over 3.6 seconds. The dashboard sweep continues for the duration of a scan.
 - Never run an infinite animation inside list items.
 - A new dashboard scan report may fade in once over 240ms. Skip that transition when reduced motion is enabled.
 - Animation is off when `animate == false` or `MediaQuery.disableAnimations` is true. Tests disable animation unless verifying motion behavior. Dispose controllers. Wrap painters in `RepaintBoundary`.
@@ -141,7 +141,7 @@ When `hasDrift` is true and status is not notScanned, every 4th beat is replaced
 The project dashboard answers "what should I do now?" before "how many?".
 
 - `PulseBanner` shows the project status plus a factual summary of what changed or is missing.
-- `VitalLine` is one monospace readout (`4 aset · 128 komponen · 2 kritis · 1 drift`) and replaces the three large vital tiles. It uses 13dp monospace, muted labels, text-colored numbers, and the critical shade for a non-zero critical count.
+- The dashboard uses four metric tiles with icons and monospace counts. Show two tiles per row on mobile and four on wide screens. Use risk and drift accents only for nonzero counts.
 - `TriageCard` shows at most three leads. The remaining leads are revealed with "Lihat semua (N)".
 - Order: critical CVE, drift, warning, never scanned. Inside a bucket, more critical assets first, then asset name.
 - Each asset appears at most once, under the most urgent reason.

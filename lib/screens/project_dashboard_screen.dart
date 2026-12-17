@@ -20,7 +20,7 @@ import '../widgets/pulse_banner.dart';
 import '../widgets/scan_report_sheet.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/triage_card.dart';
-import '../widgets/vital_line.dart';
+import '../widgets/vital_tile.dart';
 
 class ProjectDashboardScreen extends ConsumerStatefulWidget {
   const ProjectDashboardScreen({super.key, required this.projectId});
@@ -175,13 +175,48 @@ class _ProjectDashboardScreenState
                       animate: true,
                     ),
                     const SizedBox(height: 12),
-                    VitalLine(items: [
-                      VitalLineItem('${data.totalAssets}', 'aset'),
-                      VitalLineItem('${data.totalComponents}', 'komponen'),
-                      VitalLineItem('${data.criticalVulnerabilities}', 'kritis',
-                          highlight: data.criticalVulnerabilities > 0),
-                      VitalLineItem('${data.assetsWithDrift}', 'drift'),
-                    ]),
+                    LayoutBuilder(builder: (context, metrics) {
+                      final colors = PulseColors.of(context);
+                      final columns = wide ? 4 : 2;
+                      const gap = 8.0;
+                      final width =
+                          (metrics.maxWidth - gap * (columns - 1)) / columns;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final tile in [
+                            VitalTile(
+                              icon: Icons.inventory_2_outlined,
+                              value: '${data.totalAssets}',
+                              label: 'Aset',
+                            ),
+                            VitalTile(
+                              icon: Icons.layers_outlined,
+                              value: '${data.totalComponents}',
+                              label: 'Komponen',
+                            ),
+                            VitalTile(
+                              icon: Icons.warning_amber,
+                              value: '${data.criticalVulnerabilities}',
+                              label: 'CVE kritis',
+                              emphasis: data.criticalVulnerabilities > 0
+                                  ? colors.riskText(RiskStatus.critical)
+                                  : null,
+                            ),
+                            VitalTile(
+                              icon: Icons.swap_horiz,
+                              value: '${data.assetsWithDrift}',
+                              label: 'Aset berubah',
+                              emphasis: data.assetsWithDrift > 0
+                                  ? colors.driftText()
+                                  : null,
+                            ),
+                          ])
+                            SizedBox(width: width, child: tile),
+                        ],
+                      );
+                    }),
                     if (!scan.isLoading && report != null) ...[
                       const SizedBox(height: 12),
                       TweenAnimationBuilder<double>(

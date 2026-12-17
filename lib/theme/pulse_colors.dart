@@ -11,6 +11,8 @@ class PulseColors {
       PulseColors(Theme.of(context).brightness);
 
   Color get bg => Color(isDark ? 0xFF0F1512 : 0xFFF6F5F0);
+  Color get backdropAccent => Color(isDark ? 0xFF173128 : 0xFFDDEDE3);
+  Color get heroAccent => Color(isDark ? 0xFF214437 : 0xFFD2E9DA);
   Color get surface => Color(isDark ? 0xFF161E1A : 0xFFFFFFFF);
   Color get surfaceTrace => Color(isDark ? 0xFF121A16 : 0xFFEEF2EF);
   Color get line => Color(isDark ? 0xFF26312C : 0xFFD9DDD8);
