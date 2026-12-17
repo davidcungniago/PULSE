@@ -52,9 +52,10 @@ Badge rule: tonal. Background is the fill color at 16% alpha composited over the
 
 - Forms and detail lists use a centered 560dp content width. Authentication, project list, and dashboard can expand to 1120dp, with two columns at 800dp of available width. Page padding is 16dp and the spacing grid is 8dp.
 - Login and registration share a Pulse panel with an ECG and a separate form panel. Stack the panels on narrow screens.
-- The monitoring center leads with an aggregate risk panel. It shows a segmented risk bar and status filters with counts. Pending and unavailable summaries remain separate from projects that have not been scanned. Project cards show an ECG, risk badge, asset count, and critical CVE count when the summary is available. Use two columns when space permits.
+- The monitoring center leads with an aggregate risk panel. It shows a segmented risk bar and status filters with counts. Pending and unavailable summaries remain separate from projects that have not been scanned. The project section shows the visible count. Each card uses a risk-colored rail, a 96dp static ECG, a status badge and a separate readout for assets, critical CVEs and assets with drift when the summary is available. Keep editing in the card footer and opening the dashboard in the main panel. Use two columns when space permits.
 - On the dashboard, show the scan controls and last report beneath the ECG and metrics. Place the triage and asset lists next to each other when space permits. The report opens its per-asset results on tap.
 - In scan results, show dependency changes before the component list. Use plus, minus, and swap icons beside the corresponding change labels, followed by the details returned by the API.
+- The security findings page uses a project filter and component cards with a severity badge, project and asset names, advisory IDs, and a link to the matching scan result. Show a retry action when results are incomplete.
 - Radius: cards 16, chips and badges 12, tiles 8. No elevation or shadows. Separate surfaces with tone plus a 1dp `line` border.
 - Default font for UI. Monospace (`fontFamily: 'monospace'`, with fallback `Courier New`) for `package@version`, CVE ids and vital numbers.
 - Scale: 11 caption, 13 secondary, 14 label (w500), 16 body, 22 numbers (w500, monospace), 22 heading. Two weights only (400 and 500).

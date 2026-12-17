@@ -2,10 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/monitoring_models.dart';
 import '../../../models/scan_report.dart';
+import '../../../models/security_findings.dart';
 import '../../../services/api_client.dart';
 import '../../../services/api_error_mapper.dart';
 import '../../../services/dashboard_service.dart';
 import '../../asset_management/application/asset_list_notifier.dart';
+import '../../project_management/application/project_list_notifier.dart';
 import '../data/monitoring_repository.dart';
 
 final monitoringRepositoryProvider =
@@ -21,6 +23,14 @@ final alertsProvider = FutureProvider.autoDispose
         (ref, id) => ref.read(monitoringRepositoryProvider).alerts(id));
 final scanActionProvider = NotifierProvider.family<ScanActionNotifier,
     AsyncValue<ScanReport?>, String>(ScanActionNotifier.new);
+final securityFindingsProvider = FutureProvider.autoDispose<SecurityFindings>(
+  (ref) {
+    final repository = ref.watch(monitoringRepositoryProvider);
+    return ref
+        .watch(projectListProvider.future)
+        .then(repository.securityFindings);
+  },
+);
 
 String monitoringError(Object error) => error is DioException
     ? mapApiErrorToMessage(error)
@@ -40,6 +50,7 @@ class ScanActionNotifier
       ref.invalidate(dashboardProvider);
       ref.invalidate(assetListProvider);
       ref.invalidate(alertsProvider);
+      ref.invalidate(securityFindingsProvider);
       final report = ScanReport([ScanAttempt(assetId: assetId)]);
       state = AsyncData(report);
       return report;
@@ -69,6 +80,7 @@ class ScanActionNotifier
     ref.invalidate(assetListProvider(arg));
     ref.invalidate(alertsProvider(arg));
     final report = ScanReport(attempts);
+    if (report.succeeded > 0) ref.invalidate(securityFindingsProvider);
     state = AsyncData(report);
     return report;
   }

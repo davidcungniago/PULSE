@@ -14,6 +14,7 @@ import '../screens/profile_screen.dart';
 import '../screens/project_dashboard_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/scan_result_detail_screen.dart';
+import '../screens/security_findings_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   GoRouter.optionURLReflectsImperativeAPIs = true;
@@ -24,6 +25,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ref.invalidate(assetListProvider);
       ref.invalidate(dashboardProvider);
       ref.invalidate(scanDetailProvider);
+      ref.invalidate(securityFindingsProvider);
       ref.invalidate(alertsProvider);
       ref.invalidate(scanActionProvider);
     }
@@ -47,6 +49,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: '/projects',
           builder: (context, state) => const ProjectListScreen()),
+      GoRoute(
+          path: '/findings',
+          builder: (context, state) => const SecurityFindingsScreen()),
       GoRoute(
           path: '/watchlist',
           builder: (context, state) => const WatchlistScreen()),

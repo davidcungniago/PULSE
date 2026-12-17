@@ -7,6 +7,7 @@ import '../../../widgets/empty_state.dart';
 import '../../../widgets/error_state.dart';
 import '../../../widgets/loading_indicator.dart';
 import '../../../theme/pulse_dimensions.dart';
+import '../../../theme/pulse_typography.dart';
 import '../../../widgets/status_badge.dart';
 import '../../monitoring/application/monitoring_notifier.dart';
 import '../application/create_project_notifier.dart';
@@ -30,6 +31,10 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
     final projects = ref.watch(projectListProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Pusat pemantauan'), actions: [
+        IconButton(
+            onPressed: () => context.push('/findings'),
+            icon: const Icon(Icons.policy_outlined),
+            tooltip: 'Temuan keamanan'),
         IconButton(
             onPressed: () => context.push('/watchlist'),
             icon: const Icon(Icons.radar),
@@ -87,9 +92,12 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
                               ifAbsent: () => 1);
                         }
                       }
-                      final visible = entries.where((entry) =>
-                          _selectedRisk == null ||
-                          entry.summary.valueOrNull?.status == _selectedRisk);
+                      final visible = entries
+                          .where((entry) =>
+                              _selectedRisk == null ||
+                              entry.summary.valueOrNull?.status ==
+                                  _selectedRisk)
+                          .toList();
                       return LayoutBuilder(
                         builder: (context, constraints) {
                           final columns = constraints.maxWidth >=
@@ -111,10 +119,22 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
                                     setState(() => _selectedRisk = status),
                               ),
                               const SizedBox(height: 24),
-                              Text('Proyek Anda',
-                                  style:
-                                      Theme.of(context).textTheme.titleLarge),
-                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  const Icon(Icons.grid_view_outlined,
+                                      size: 20),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text('Proyek Anda',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge),
+                                  ),
+                                  Text('${visible.length} proyek',
+                                      style: PulseTypography.mono),
+                                ],
+                              ),
+                              const Divider(height: 24),
                               if (visible.isEmpty)
                                 EmptyState(
                                   message:
@@ -131,6 +151,7 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
                                     SizedBox(
                                       width: width,
                                       child: ProjectListItem(
+                                        key: ValueKey(entry.project.id),
                                         project: entry.project,
                                         summary: entry.summary,
                                       ),

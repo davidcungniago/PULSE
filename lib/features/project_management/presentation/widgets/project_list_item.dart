@@ -28,19 +28,20 @@ class ProjectListItem extends ConsumerWidget {
         name: project.name,
         description: project.description,
         status: data?.status,
-        summary: data == null
+        metrics: data == null
             ? null
-            : '${data.totalAssets} aset · ${data.criticalVulnerabilities} CVE kritis',
+            : (
+                assets: data.totalAssets,
+                critical: data.criticalVulnerabilities,
+                drift: data.assetsWithDrift,
+              ),
+        onEdit: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => EditForm(
+              id: project.id, name: project.name, detail: project.description),
+        ),
       ),
-      TextButton(
-          onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => EditForm(
-                  id: project.id,
-                  name: project.name,
-                  detail: project.description)),
-          child: const Text('Ubah proyek')),
       if (summary.isLoading) const Text('Memuat ringkasan risiko…'),
       if (summary.hasError)
         TextButton(

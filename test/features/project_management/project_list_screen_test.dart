@@ -25,7 +25,11 @@ void main() {
   testWidgets('menampilkan daftar proyek saat data tersedia', (tester) async {
     final repository = FakeProjectRepository()..projects = [_project()];
     await _pumpScreen(tester, repository);
+    await tester.pumpAndSettle();
     expect(find.text('Platform Pembayaran'), findsOneWidget);
+    expect(find.text('CVE kritis'), findsOneWidget);
+    expect(find.text('Aset berubah'), findsOneWidget);
+    expect(find.byTooltip('Ubah proyek'), findsOneWidget);
   });
 
   testWidgets('filter risiko memakai ringkasan dan mengabaikan ringkasan gagal',
