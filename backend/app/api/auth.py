@@ -1,9 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import DbSession
+from app.api.deps import DbSession, SignedSession
 from app.core.config import get_settings
 from app.models.user import User
 from app.schemas.base import PascalModel
@@ -14,6 +14,7 @@ from app.services.auth_service import (
     validate_password,
     verify_password,
 )
+from app.services.session_service import revoke_session
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -57,3 +58,9 @@ def login(payload: Credentials, db: DbSession):
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(401, "Email atau kata sandi salah.")
     return session_response(user)
+
+
+@router.post("/logout", status_code=204)
+def logout(db: DbSession, session: SignedSession):
+    revoke_session(db, session)
+    return Response(status_code=204)

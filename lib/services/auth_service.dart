@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'api_client.dart';
 
 class AuthService {
@@ -11,5 +12,15 @@ class AuthService {
       data: {'Email': email.trim(), 'Password': password},
     );
     return response.data!;
+  }
+
+  Future<void> logout(String token) async {
+    await client.dio.post<void>(
+      '/api/auth/logout',
+      options: Options(
+        headers: {'Authorization': 'Bearer $token'},
+        validateStatus: (status) => status == 204 || status == 401,
+      ),
+    );
   }
 }

@@ -34,6 +34,8 @@ def update_asset(db: Session, asset: Asset, name: str, repository_url: str, acti
     if duplicate:
         raise ValueError("URL repositori ini sudah ada di proyek ini.")
     asset.name = name
+    if asset.repository_url != parsed.repository_url or not active:
+        asset.catalog_visible = False
     asset.repository_url = parsed.repository_url
     asset.owner = parsed.owner
     asset.repository_name = parsed.repository_name

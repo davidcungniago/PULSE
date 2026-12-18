@@ -5,9 +5,11 @@ import '../features/asset_management/application/asset_list_notifier.dart';
 import '../features/project_management/application/project_list_notifier.dart';
 import '../features/monitoring/application/monitoring_notifier.dart';
 import '../features/monitoring/application/follow_up.dart';
+import '../features/monitoring/application/catalog.dart';
 
 import '../screens/alerts_screen.dart';
 import '../screens/follow_ups_screen.dart';
+import '../screens/application_catalog_screen.dart';
 import '../features/asset_management/presentation/asset_list_screen.dart';
 import '../features/project_management/presentation/project_list_screen.dart';
 import '../features/watchlist/presentation/watchlist_screen.dart';
@@ -21,8 +23,9 @@ import '../screens/security_findings_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   GoRouter.optionURLReflectsImperativeAPIs = true;
-  ref.listen(sessionStoreProvider.select((session) => session.user?.id),
-      (previous, next) {
+  ref.listen(
+      sessionStoreProvider.select(
+          (session) => (session.user?.id, session.token)), (previous, next) {
     if (previous != next) {
       ref.invalidate(projectListProvider);
       ref.invalidate(assetListProvider);
@@ -30,6 +33,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ref.invalidate(scanDetailProvider);
       ref.invalidate(securityFindingsProvider);
       ref.invalidate(followUpsProvider);
+      ref.invalidate(applicationCatalogProvider);
       ref.invalidate(alertsProvider);
       ref.invalidate(scanActionProvider);
     }
@@ -53,6 +57,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: '/projects',
           builder: (context, state) => const ProjectListScreen()),
+      GoRoute(
+          path: '/catalog',
+          builder: (context, state) => const ApplicationCatalogScreen()),
+      GoRoute(
+        path: '/catalog/:assetId/check',
+        builder: (context, state) =>
+            QuickCheckScreen(catalogAssetId: state.pathParameters['assetId']!),
+      ),
       GoRoute(
           path: '/follow-ups',
           builder: (context, state) => const FollowUpsScreen()),

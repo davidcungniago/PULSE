@@ -58,5 +58,6 @@ def edit_asset(asset_id: str, payload: AssetUpdate, db: DbSession, user: Current
 def deactivate_asset(asset_id: str, db: DbSession, user: CurrentUser):
     asset = _owned_asset(db, asset_id, user)
     asset.is_active = False
+    asset.catalog_visible = False
     db.commit()
     return Response(status_code=204)

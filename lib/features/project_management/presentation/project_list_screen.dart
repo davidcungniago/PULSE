@@ -30,10 +30,21 @@ class _ProjectListScreenState extends ConsumerState<ProjectListScreen> {
   @override
   Widget build(BuildContext context) {
     final projects = ref.watch(projectListProvider);
-    final quickCheck = PrimaryButton(
-      label: 'Cek aplikasi',
-      icon: Icons.verified_user_outlined,
-      onPressed: () => context.push('/quick-check'),
+    final quickCheck = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        PrimaryButton(
+          label: 'Cek aplikasi',
+          icon: Icons.verified_user_outlined,
+          onPressed: () => context.push('/quick-check'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/catalog'),
+          icon: const Icon(Icons.apps_outlined),
+          label: const Text('Katalog aplikasi'),
+        ),
+      ],
     );
     return Scaffold(
       appBar: AppBar(title: const Text('Pusat pemantauan'), actions: [

@@ -43,7 +43,15 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
   }
 
   Future<void> logout() async {
-    state =
-        await AsyncValue.guard(() => ref.read(authRepositoryProvider).logout());
+    if (state.isLoading) return;
+    state = const AsyncLoading();
+    try {
+      await ref.read(authRepositoryProvider).logout();
+      state = const AsyncData(null);
+    } on DioException catch (error, stack) {
+      state = AsyncError(mapApiErrorToMessage(error), stack);
+    } catch (error, stack) {
+      state = AsyncError('Sesi tidak dapat dihapus. Coba lagi.', stack);
+    }
   }
 }

@@ -14,5 +14,10 @@ class AuthRepository {
     await store.save(data);
   }
 
-  Future<void> logout() => store.clear();
+  Future<void> logout() async {
+    final token = store.token;
+    if (token == null) return;
+    await AuthService(client).logout(token);
+    await store.clear(expectedToken: token);
+  }
 }

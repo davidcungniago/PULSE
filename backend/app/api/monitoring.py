@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from app.api.assets import _owned_project
 from app.api.deps import CurrentUser, DbSession
-from app.api.scans import _owned_asset
+from app.api.scans import _owned_asset, _scannable_asset
 from app.models.monitoring import AlertLog, DriftEvent
 from app.models.scan_result import ScanResult
 from app.schemas.base import PascalModel
@@ -54,7 +54,7 @@ def get_alerts(project_id: str, db: DbSession, user: CurrentUser):
 
 @router.get("/api/assets/{asset_id}/drift-events", response_model=list[DriftOut])
 def get_drift(asset_id: str, db: DbSession, user: CurrentUser):
-    asset = _owned_asset(db, asset_id, user)
+    asset = _scannable_asset(db, asset_id, user)
     scan = get_latest_scan(db, asset)
     if scan is None:
         return []

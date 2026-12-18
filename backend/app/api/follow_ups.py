@@ -61,6 +61,8 @@ def create_report(payload: FollowUpCreate, db: DbSession, user: CurrentUser):
         report, created = service.create_report(
             db, user.id, payload.asset_id, payload.scan_id, get_settings().it_reviewer_user_id
         )
+    if user.id not in (report.reporter_id, report.reviewer_id):
+        return {"Created": created, "Assigned": report.reviewer_id is not None}
     return {**response(db, report, user.id), "Created": created}
 
 

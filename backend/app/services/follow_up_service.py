@@ -4,9 +4,9 @@ from sqlalchemy.orm import Session
 
 from app.models.asset import Asset
 from app.models.follow_up import FollowUp
-from app.models.project import Project
 from app.models.scan_result import ScanResult
 from app.models.user import User
+from app.services.catalog_service import scan_accessible_asset
 from app.services.follow_up_rules import fingerprint, next_status, verify
 from app.services.scan_service import get_latest_scan
 
@@ -58,11 +58,7 @@ def get_report(db: Session, user_id: str, report_id: str) -> FollowUp:
 def create_report(
     db: Session, user_id: str, asset_id: str, scan_id: str, reviewer_id: str
 ) -> tuple[FollowUp, bool]:
-    asset = db.scalar(
-        select(Asset)
-        .join(Project, Asset.project_id == Project.id)
-        .where(Asset.id == asset_id, Project.user_id == user_id)
-    )
+    asset = scan_accessible_asset(db, asset_id, user_id)
     if asset is None:
         raise FollowUpError(404, "Aset tidak ditemukan.")
     scan = get_latest_scan(db, asset)

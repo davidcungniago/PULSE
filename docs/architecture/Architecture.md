@@ -222,6 +222,7 @@ Give developers and security engineers a lightweight mobile companion to check t
 
 * `POST /api/auth/register`
 * `POST /api/auth/login`
+* `POST /api/auth/logout` revokes the current bearer session.
 * `GET /api/projects`
 * `POST /api/projects`
 * `GET /api/projects/:id`

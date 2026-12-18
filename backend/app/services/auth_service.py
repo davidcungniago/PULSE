@@ -1,5 +1,7 @@
 import re
 from datetime import datetime, timedelta, timezone
+from typing import NamedTuple
+from uuid import uuid4
 
 import bcrypt
 import jwt
@@ -29,16 +31,32 @@ def verify_password(value: str, hashed: str | None) -> bool:
         return False
 
 
+class SessionClaims(NamedTuple):
+    user_id: str
+    session_id: str
+    expires_at: int
+
+
 def issue_token(user_id: str, secret: str, minutes: int) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(
-        {"sub": user_id, "iat": now, "exp": now + timedelta(minutes=minutes)},
+        {
+            "sub": user_id,
+            "jti": str(uuid4()),
+            "iat": now,
+            "exp": now + timedelta(minutes=minutes),
+        },
         secret,
         algorithm="HS256",
     )
 
 
+def decode_session(token: str, secret: str) -> SessionClaims:
+    claims = jwt.decode(
+        token, secret, algorithms=["HS256"], options={"require": ["exp", "sub", "iat", "jti"]}
+    )
+    return SessionClaims(claims["sub"], claims["jti"], claims["exp"])
+
+
 def decode_token(token: str, secret: str) -> str:
-    return jwt.decode(
-        token, secret, algorithms=["HS256"], options={"require": ["exp", "sub", "iat"]}
-    )["sub"]
+    return decode_session(token, secret).user_id

@@ -4,13 +4,13 @@ from typing import Annotated
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.db.session import get_db
+from app.models.revoked_session import RevokedSession
 from app.models.user import User
-from app.services.auth_service import decode_token
+from app.services.auth_service import SessionClaims, decode_session
 from app.services.http_client import HttpClient, HttpxClient
 from app.services.manifest_fetcher import GitHubManifestFetcher
 from app.services.osv_client import OsvClient
@@ -21,16 +21,24 @@ DbSession = Annotated[Session, Depends(get_db)]
 bearer = HTTPBearer(auto_error=False)
 
 
-def get_current_user(
-    db: DbSession, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
-) -> User:
+def get_session_claims(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> SessionClaims:
     if credentials is None or len(get_settings().jwt_secret) < 32:
         raise HTTPException(401, "Masuk untuk melanjutkan.")
     try:
-        user_id = decode_token(credentials.credentials, get_settings().jwt_secret)
+        return decode_session(credentials.credentials, get_settings().jwt_secret)
     except jwt.InvalidTokenError as exc:
         raise HTTPException(401, "Sesi berakhir. Masuk kembali.") from exc
-    user = db.scalar(select(User).where(User.id == user_id))
+
+
+SignedSession = Annotated[SessionClaims, Depends(get_session_claims)]
+
+
+def get_current_user(db: DbSession, session: SignedSession) -> User:
+    if db.get(RevokedSession, session.session_id) is not None:
+        raise HTTPException(401, "Sesi berakhir. Masuk kembali.")
+    user = db.get(User, session.user_id)
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

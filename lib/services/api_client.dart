@@ -33,17 +33,31 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final client = ApiClient();
   client.dio.interceptors.add(InterceptorsWrapper(
     onRequest: (options, handler) {
-      if (store.token != null) {
-        options.headers['Authorization'] = 'Bearer ${store.token}';
+      final token = store.token;
+      if (token != null) {
+        options.headers.putIfAbsent('Authorization', () => 'Bearer $token');
       }
       handler.next(options);
     },
+    onResponse: (response, handler) {
+      final request = response.requestOptions;
+      final authorization = request.headers['Authorization'];
+      if (authorization != null &&
+          authorization != 'Bearer ${store.token}' &&
+          !request.path.startsWith('/api/auth/')) {
+        handler.reject(DioException(
+            requestOptions: request, type: DioExceptionType.cancel));
+        return;
+      }
+      handler.next(response);
+    },
     onError: (error, handler) {
+      final token = store.token;
       if (error.response?.statusCode == 401 &&
-          error.requestOptions.headers['Authorization'] ==
-              'Bearer ${store.token}' &&
+          token != null &&
+          error.requestOptions.headers['Authorization'] == 'Bearer $token' &&
           !error.requestOptions.path.startsWith('/api/auth/')) {
-        store.clear().catchError((Object _) {});
+        store.clear(expectedToken: token).catchError((Object _) {});
       }
       handler.next(error);
     },

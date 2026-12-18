@@ -11,7 +11,7 @@ from app.api.deps import (
 from app.models.asset import Asset
 from app.models.project import Project
 from app.schemas.scan import ScanResultDetailOut, ScanSummaryOut
-from app.services import scan_service
+from app.services import catalog_service, scan_service
 from app.services.scan_errors import (
     GitHubUnreachable,
     ManifestTooLarge,
@@ -47,6 +47,13 @@ def _owned_asset(db: DbSession, asset_id: str, current_user: CurrentUser) -> Ass
     return asset
 
 
+def _scannable_asset(db: DbSession, asset_id: str, current_user: CurrentUser) -> Asset:
+    asset = catalog_service.scan_accessible_asset(db, asset_id, current_user.id)
+    if asset is None:
+        raise HTTPException(404, "Aset tidak ditemukan.")
+    return asset
+
+
 @router.post("/{assetId}/scan", response_model=ScanSummaryOut)
 def scan_asset(
     assetId: str,
@@ -56,7 +63,7 @@ def scan_asset(
     osv_client: OsvClientDep,
     mail_client=Depends(get_mail_client),
 ):
-    asset = _owned_asset(db, assetId, current_user)
+    asset = _scannable_asset(db, assetId, current_user)
     if not asset.is_active:
         raise HTTPException(409, "Aktifkan aset sebelum memindai.")
     try:
@@ -77,7 +84,7 @@ def scan_asset(
 
 @router.get("/{assetId}/scan-results/latest", response_model=ScanResultDetailOut | None)
 def latest_scan_result(assetId: str, db: DbSession, current_user: CurrentUser):
-    asset = _owned_asset(db, assetId, current_user)
+    asset = _scannable_asset(db, assetId, current_user)
     scan = scan_service.get_latest_scan(db, asset)
     if scan is None:
         return None

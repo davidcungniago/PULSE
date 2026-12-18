@@ -9,6 +9,7 @@ import '../../../services/dashboard_service.dart';
 import '../../asset_management/application/asset_list_notifier.dart';
 import '../../project_management/application/project_list_notifier.dart';
 import '../data/monitoring_repository.dart';
+import 'catalog.dart';
 
 final monitoringRepositoryProvider =
     Provider((ref) => MonitoringRepository(ref.read(apiClientProvider)));
@@ -51,6 +52,7 @@ class ScanActionNotifier
       ref.invalidate(assetListProvider);
       ref.invalidate(alertsProvider);
       ref.invalidate(securityFindingsProvider);
+      ref.invalidate(applicationCatalogProvider);
       final report = ScanReport([ScanAttempt(assetId: assetId)]);
       state = AsyncData(report);
       return report;
@@ -80,7 +82,10 @@ class ScanActionNotifier
     ref.invalidate(assetListProvider(arg));
     ref.invalidate(alertsProvider(arg));
     final report = ScanReport(attempts);
-    if (report.succeeded > 0) ref.invalidate(securityFindingsProvider);
+    if (report.succeeded > 0) {
+      ref.invalidate(securityFindingsProvider);
+      ref.invalidate(applicationCatalogProvider);
+    }
     state = AsyncData(report);
     return report;
   }

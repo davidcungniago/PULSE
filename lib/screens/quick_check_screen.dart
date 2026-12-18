@@ -5,12 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../features/asset_management/application/asset_list_notifier.dart';
 import '../features/monitoring/application/monitoring_notifier.dart';
+import '../features/monitoring/application/catalog.dart';
 import '../features/monitoring/application/follow_up.dart';
 import '../features/monitoring/application/quick_check.dart';
 import '../features/project_management/application/project_list_notifier.dart';
-import '../models/asset_model.dart';
 import '../models/date_time_utils.dart';
-import '../models/project_model.dart';
 import '../theme/pulse_colors.dart';
 import '../widgets/constrained_page.dart';
 import '../widgets/empty_state.dart';
@@ -21,22 +20,32 @@ import '../widgets/pulse_heartbeat.dart';
 import '../widgets/status_badge.dart';
 
 class QuickCheckScreen extends ConsumerStatefulWidget {
-  const QuickCheckScreen({super.key});
+  const QuickCheckScreen({super.key, this.catalogAssetId});
+
+  final String? catalogAssetId;
 
   @override
   ConsumerState<QuickCheckScreen> createState() => _QuickCheckScreenState();
 }
+
+typedef _CheckTarget = ({
+  String id,
+  String name,
+  String projectId,
+  String projectName,
+  DateTime? lastScannedAt,
+});
 
 class _QuickCheckScreenState extends ConsumerState<QuickCheckScreen> {
   String? _projectId;
   String? _assetId;
   bool _submitting = false;
 
-  Future<void> _scan(Asset asset) async {
+  Future<void> _scan(String assetId) async {
     if (_submitting) return;
     setState(() => _submitting = true);
     try {
-      await ref.read(scanActionProvider(asset.id).notifier).scanOne(asset.id);
+      await ref.read(scanActionProvider(assetId).notifier).scanOne(assetId);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -44,6 +53,62 @@ class _QuickCheckScreenState extends ConsumerState<QuickCheckScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final catalogAssetId = widget.catalogAssetId;
+    if (catalogAssetId != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Cek aplikasi katalog'), actions: [
+          IconButton(
+            tooltip: 'Tindak lanjut',
+            onPressed: () => context.push('/follow-ups'),
+            icon: const Icon(Icons.flag_outlined),
+          ),
+        ]),
+        body: ConstrainedPage(
+          child: ref.watch(applicationCatalogProvider).when(
+                loading: () => const LoadingIndicator(),
+                error: (error, _) => ErrorState(
+                  message: monitoringError(error),
+                  onRetry: () => ref.invalidate(applicationCatalogProvider),
+                ),
+                data: (catalog) {
+                  final entry = catalog.entries
+                      .where((item) => item.id == catalogAssetId)
+                      .firstOrNull;
+                  if (entry == null) {
+                    return const EmptyState(
+                      message: 'Aplikasi ini tidak tersedia di katalog.',
+                    );
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.verified_user_outlined),
+                          title: Text(entry.name),
+                          subtitle: Text(entry.lastScannedAt == null
+                              ? 'Belum pernah diperiksa'
+                              : 'Terakhir diperiksa ${relativeTimeLabel(entry.lastScannedAt!)}'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _CheckPanel(
+                        target: (
+                          id: entry.id,
+                          name: entry.name,
+                          projectId: entry.projectId,
+                          projectName: entry.projectName,
+                          lastScannedAt: entry.lastScannedAt,
+                        ),
+                        onScan: () => _scan(entry.id),
+                      ),
+                    ],
+                  );
+                },
+              ),
+        ),
+      );
+    }
     final projects = ref.watch(projectListProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Cek aplikasi'), actions: [
@@ -154,9 +219,14 @@ class _QuickCheckScreenState extends ConsumerState<QuickCheckScreen> {
                             : 'Terakhir diperiksa ${relativeTimeLabel(asset.lastScannedAt!)}'),
                         const SizedBox(height: 16),
                         _CheckPanel(
-                          project: project,
-                          asset: asset,
-                          onScan: () => _scan(asset),
+                          target: (
+                            id: asset.id,
+                            name: asset.name,
+                            projectId: project.id,
+                            projectName: project.name,
+                            lastScannedAt: asset.lastScannedAt,
+                          ),
+                          onScan: () => _scan(asset.id),
                         ),
                       ],
                     );
@@ -206,19 +276,17 @@ class _Picker extends StatelessWidget {
 
 class _CheckPanel extends ConsumerWidget {
   const _CheckPanel({
-    required this.project,
-    required this.asset,
+    required this.target,
     required this.onScan,
   });
 
-  final Project project;
-  final Asset asset;
+  final _CheckTarget target;
   final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final action = ref.watch(scanActionProvider(asset.id));
-    final detail = ref.watch(scanDetailProvider(asset.id));
+    final action = ref.watch(scanActionProvider(target.id));
+    final detail = ref.watch(scanDetailProvider(target.id));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -253,13 +321,12 @@ class _CheckPanel extends ConsumerWidget {
             loading: () => const LoadingIndicator(),
             error: (error, _) => ErrorState(
               message: monitoringError(error),
-              onRetry: () => ref.invalidate(scanDetailProvider(asset.id)),
+              onRetry: () => ref.invalidate(scanDetailProvider(target.id)),
             ),
             data: (scan) => scan == null
                 ? const SizedBox.shrink()
                 : _ResultCard(
-                    project: project,
-                    asset: asset,
+                    target: target,
                     result: QuickCheckResult(scan),
                     scanId: scan.id,
                   ),
@@ -271,14 +338,12 @@ class _CheckPanel extends ConsumerWidget {
 
 class _ResultCard extends StatelessWidget {
   const _ResultCard({
-    required this.project,
-    required this.asset,
+    required this.target,
     required this.result,
     required this.scanId,
   });
 
-  final Project project;
-  final Asset asset;
+  final _CheckTarget target;
   final QuickCheckResult result;
   final String? scanId;
 
@@ -333,7 +398,7 @@ class _ResultCard extends StatelessWidget {
                 if (result.affected > 0 && scanId != null)
                   _ReportButton(
                     key: ValueKey(scanId),
-                    assetId: asset.id,
+                    assetId: target.id,
                     scanId: scanId!,
                   ),
                 if (result.affected > 0)
@@ -341,14 +406,15 @@ class _ResultCard extends StatelessWidget {
                     icon: const Icon(Icons.copy_outlined),
                     label: const Text('Salin ringkasan untuk IT'),
                     onPressed: () async {
-                      final time = asset.lastScannedAt;
+                      final time = target.lastScannedAt;
                       final date = time == null
                           ? ''
                           : '\nDiperiksa: ${time.toLocal().toIso8601String()}';
                       var feedback = 'Ringkasan disalin.';
                       try {
                         await Clipboard.setData(ClipboardData(
-                            text: '$title\n${project.name} · ${asset.name}'
+                            text:
+                                '$title\n${target.projectName} · ${target.name}'
                                 '$date\n$message'));
                       } on PlatformException {
                         feedback = 'Ringkasan gagal disalin. Coba lagi.';
@@ -360,8 +426,8 @@ class _ResultCard extends StatelessWidget {
                     },
                   ),
                 TextButton(
-                  onPressed: () => context
-                      .push('/projects/${project.id}/scan-results/${asset.id}'),
+                  onPressed: () => context.push(
+                      '/projects/${target.projectId}/scan-results/${target.id}'),
                   child: const Text('Lihat detail pemindaian'),
                 ),
               ],

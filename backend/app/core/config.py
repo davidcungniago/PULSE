@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     scan_http_timeout_seconds: float = 15.0
     manifest_max_bytes: int = 1024 * 1024
     it_reviewer_user_id: str = ""
+    catalog_member_user_ids: str = ""
+
+    @property
+    def catalog_members(self) -> set[str]:
+        return {part.strip() for part in self.catalog_member_user_ids.split(",") if part.strip()}
 
     @property
     def cors_origin_list(self) -> list[str]:

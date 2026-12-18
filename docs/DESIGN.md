@@ -58,6 +58,7 @@ Badge rule: tonal. Background is the fill color at 16% alpha composited over the
 - The security findings page uses a project filter and component cards with a severity badge, project and asset names, advisory IDs, and a link to the matching scan result. Show a retry action when results are incomplete.
 - Cek aplikasi is available from the monitoring center. Let users choose a project and one active GitHub asset. Keep one primary scan action and present the result in plain Indonesian. A result with zero checked packages gets its own state. When findings exist, offer a copyable summary for IT and a link to the technical result.
 - A Cek aplikasi result with findings can create a follow-up. The flag opens reports with expandable findings, the handling status, and a separate re-scan comparison. Tell the reporter whether a reviewer was assigned.
+- Katalog aplikasi uses names chosen by IT, with a publication switch only for the catalog manager. Employees open a published application directly in Cek aplikasi and can reach their follow-up queue from the flag action.
 - Radius: cards 16, chips and badges 12, tiles 8. No elevation or shadows. Separate surfaces with tone plus a 1dp `line` border.
 - Default font for UI. Monospace (`fontFamily: 'monospace'`, with fallback `Courier New`) for `package@version`, CVE ids and vital numbers.
 - Scale: 11 caption, 13 secondary, 14 label (w500), 16 body, 22 numbers (w500, monospace), 22 heading. Two weights only (400 and 500).

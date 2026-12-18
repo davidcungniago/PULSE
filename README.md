@@ -202,6 +202,18 @@ Di **Cek aplikasi**, tekan **Laporkan ke IT** pada hasil yang memuat temuan. Buk
 
 Jalankan `alembic upgrade head` sebelum memakai versi ini. Untuk mengirim laporan baru ke akun IT, pengelola menetapkan `IT_REVIEWER_USER_ID` ke ID akun peninjau yang sudah ada dan telah diverifikasi oleh pengelola. ID akun tersedia pada objek `User.Id` setelah masuk. Akses laporan dibatasi ke pelapor dan peninjau yang ditugaskan. Jika pengaturan ini kosong, Pulse menyimpan laporan pada antrean pribadi pelapor untuk demo. Fitur ini tidak mengirim email.
 
+### Katalog aplikasi bersama
+
+1. Jalankan `alembic upgrade head`. Tentukan akun pengelola lewat `IT_REVIEWER_USER_ID` dan akun karyawan lewat `CATALOG_MEMBER_USER_IDS` (daftar ID dipisahkan koma). Pengguna bisa menyalin ID sendiri dari **Profil**. Gunakan ID yang telah diverifikasi pengelola, lalu mulai ulang backend.
+2. Masuk sebagai pengelola IT. Tambahkan aset GitHub publik yang aktif ke proyek milik akun IT. Beri nama yang dikenali karyawan, lalu buka **Katalog aplikasi** dari **Pusat pemantauan** dan aktifkan **Tampilkan untuk karyawan**.
+3. Masuk sebagai karyawan yang terdaftar. Buka katalog, pilih aplikasi, lalu pindai. Jika ada temuan, **Laporkan ke IT** untuk meneruskannya ke antrean peninjau.
+
+Penerbitan memberi karyawan akses ke pemindaian dan hasil terbaru aset itu. Riwayat lengkap serta perubahan proyek atau aset tetap di tangan pemilik. Menonaktifkan aset atau mengganti URL-nya juga membatalkan publikasi.
+
+### Sesi masuk
+
+Setiap login menerbitkan JWT dengan ID sesi unik. Tombol **Keluar** mencabut sesi yang digunakan pada perangkat tersebut. Sesi lain tetap berlaku sampai pengguna keluar atau token kedaluwarsa. Setelah migrasi `alembic upgrade head`, sesi dari versi lama perlu masuk ulang sekali.
+
 ## 🚧 Fitur yang Tidak Dikerjakan
 
 Supaya realistis untuk diselesaikan dalam satu semester, hal-hal berikut sengaja tidak dikerjakan dulu:
